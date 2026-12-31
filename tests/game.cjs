@@ -49,6 +49,7 @@ async function play(browser, width,height){
   }
   await page.waitForSelector('#ending:visible');
   assert.match(await page.locator('#ending').innerText(),/מותק/);
+  assert.match(await page.locator('#ending').innerText(),/OCD/);
   await tap('.invitation button');
   await tap('#start');
   await select((await order(0))[0]);
