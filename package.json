@@ -1,7 +1,7 @@
 {
   "name": "pickle-queen",
   "version": "1.0.0",
-  "description": "A Hebrew arcade pickling game for phone and desktop",
+  "description": "מלכת החמוצים — משחק הכבישה לטלפון ולמחשב",
   "scripts": {
     "test": "node tests/reactions.cjs && node tests/game.cjs",
     "start": "python3 -m http.server 8143 --directory docs --bind 127.0.0.1"

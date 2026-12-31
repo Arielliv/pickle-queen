@@ -13,13 +13,23 @@ async function play(browser, width,height){
   const count=()=>page.locator('#count').textContent();
   const order=async n=>page.locator('.guest').nth(n).locator('.order img').evaluateAll(els=>els.map(el=>el.alt));
   const select=async name=>tap('.veg:has([alt="'+name+'"])');
+  async function checkHebrew(){
+    const labels=await page.evaluate(()=>[
+      document.title,document.body.innerText,
+      ...Array.from(document.querySelectorAll('[aria-label],[alt]'),el=>el.getAttribute('aria-label')||el.getAttribute('alt'))
+    ].join(' '));
+    assert.doesNotMatch(labels,/[a-z]/i);
+  }
+  await checkHebrew();
   await tap('#help');
+  await checkHebrew();
   await tap('#primary');
   await tap('#audio');
   assert(await page.locator('audio').evaluate(el=>el.paused));
   await tap('#audio');
   await tap('#pause');
   assert(!await hidden('dialog'));
+  await checkHebrew();
   await tap('#primary');
   assert(await hidden('dialog'));
   assert(await hidden('#ending'));
@@ -39,6 +49,7 @@ async function play(browser, width,height){
     for(const ingredient of ingredients.reverse())await select(ingredient);
     await tap('#pickle');
     await page.waitForSelector('#pickle.ready');
+    await checkHebrew();
     if(i===1){
       await page.locator('.guest').nth(1-n).tap();
       assert.equal(await count(), '1 / 8');
@@ -49,7 +60,8 @@ async function play(browser, width,height){
   }
   await page.waitForSelector('#ending:visible');
   assert.match(await page.locator('#ending').innerText(),/מותק/);
-  assert.match(await page.locator('#ending').innerText(),/OCD/);
+  assert.match(await page.locator('#ending').innerText(),/או סי די/);
+  await checkHebrew();
   await tap('.invitation button');
   await tap('#start');
   await select((await order(0))[0]);
@@ -59,6 +71,7 @@ async function play(browser, width,height){
   // Advance the game clock through 3 customer timeouts, preserving the actual update loop.
   await page.evaluate(()=>{for(let i=0;i<9 && mode==='playing';i++)update(35000)});
   assert(!await hidden('dialog'));
+  await checkHebrew();
   assert(await hidden('#ending'));
   await tap('#primary');
   assert.equal(await count(),'0 / 8');

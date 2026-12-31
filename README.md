@@ -1,19 +1,25 @@
 # מלכת החמוצים
 
-[Play on GitHub Pages](https://arielliv.github.io/pickle-queen/)
+[למשחק בטלפון או במחשב](https://arielliv.github.io/pickle-queen/)
 
-A Hebrew, right-to-left arcade game. Match one customer's vegetables in any order, tap the jar to pickle them, then tap that customer. The first guest gives you 26 seconds to learn the controls. Subsequent guests have individual countdowns. The meter turns orange as guests grow impatient and red in the last 30% of their wait. You can serve the next customer while the previous one eats. Complete eight orders before three customers run out of patience. Retries extend the timers.
+## איך משחקים?
 
-## Run locally
+בחרי את הירקות שמופיעים בבועה של אחד הסועדים. הסדר לא משנה. לחצי על הצנצנת כדי לכבוש את הירקות, ואז על הסועד כדי להגיש לו אותה.
 
-Serve the contents of `docs/` with any static server. For example, run `npm start` with Python 3 installed and open <http://127.0.0.1:8143/>. All game assets are local. There is no build, backend, analytics, or account requirement.
+להזמנה הראשונה יש לך 26 שניות. אחר כך לכל סועד יש קצב משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. בשליש האחרון של הזמן הוא הופך לאדום. בזמן שסועד אחד אוכל, אפשר כבר להכין את ההזמנה הבאה.
 
-## Publish
+כדי לנצח, הגישי שמונה הזמנות לפני ששלושה סועדים יעזבו רעבים. בכל ניסיון חוזר תקבלי עוד זמן, עד ארבע תוספות.
 
-GitHub Pages serves `/docs` from `main`. The same directory works on other static hosting providers. Update the social preview image URL in `docs/index.html` if you move hosts.
+## הפעלה במחשב
 
-## Test
+כל קובצי המשחק נמצאים בתיקייה `docs`. אפשר להפעיל את המשחק בכל שרת קבצים סטטיים. אם מותקנים במחשב פייתון 3 ומנהל החבילות של נוד, הריצו `npm start` ופתחו את [המשחק המקומי](http://127.0.0.1:8143/).
 
-With Google Chrome installed, run `npm ci`, start the local server, then run `npm test` in another terminal. To run the WebKit checks, use `npx playwright install webkit` then `WEBKIT=1 npm test`. Set `GAME_URL` to target a deployment.
+## פרסום
 
-The Rubik font is distributed with its [OFL license](docs/assets/Rubik-LICENSE.txt).
+האתר בגיטהאב מתפרסם מהתיקייה `docs` בענף `main`. אם מעבירים את המשחק לשרת אחר, יש לעדכן גם את כתובת תמונת השיתוף בקובץ `docs/index.html`.
+
+## בדיקות
+
+במחשב שמותקן בו כרום, הריצו `npm ci`, הפעילו את השרת המקומי והריצו `npm test` בחלון מסוף נוסף. לבדיקות במנוע של ספארי הריצו `npx playwright install webkit` ואחר כך `WEBKIT=1 npm test`. לבדיקת האתר שפורסם, הגדירו את כתובתו במשתנה הסביבה `GAME_URL`.
+
+הגופן רוביק מופץ עם [רישיון הגופן](docs/assets/Rubik-LICENSE.txt).

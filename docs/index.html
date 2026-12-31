@@ -6,13 +6,14 @@
   <meta name="theme-color" content="#3f1d12">
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="בר החמוצים פתוח! כמה הזמנות תספיקי להגיש?">
+  <meta property="og:locale" content="he_IL">
   <meta property="og:title" content="מלכת החמוצים">
   <meta property="og:description" content="בר החמוצים פתוח! כמה הזמנות תספיקי להגיש?">
   <meta property="og:image" content="https://arielliv.github.io/pickle-queen/assets/cover.webp">
   <title>מלכת החמוצים</title>
   <link rel="icon" href="assets/food0.webp">
   <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="game.js?v=2"></script>
+  <script defer src="game.js?v=3"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -61,19 +62,19 @@
           </span>
           <span class="green action">לכבוש!</span>
         </button>
-        <button id="undoVeg" class="gold"><svg><use href="#undo"/></svg>ביטול</button>
+        <button id="undoVeg" class="gold" aria-label="ביטול הבחירה האחרונה"><svg><use href="#undo"/></svg>ביטול</button>
       </div>
       <div class="rack"></div>
     </div>
     <button class="round gold left" id="pause" aria-label="השהיה"><svg><use href="#bars"/></svg></button>
   </section>
   <section id="ending" hidden>
-    <img src="assets/chef1.webp" id="host" alt="">
+    <img src="assets/chef1.webp" id="host" alt="השף רז רהב מגיש לך עוגת יום הולדת">
     <div class="paper invitation">
       <h2>יום הולדת שמח, מותק!</h2>
-      <p>כאן רז רהב. אחרי כל מה שהגשת היום, עכשיו תורי לבשל בשבילך.</p>
-      <strong>אתם באים לחגוג את יום ההולדת שלך אצלי ב־<bdi dir="ltr">OCD</bdi>!</strong>
-      <p>מחכה לכם על הבר <span class="love">♥</span></p>
+      <p>כאן רז רהב. הגשת לכולם, ועכשיו תורי לבשל בשבילך!</p>
+      <strong>אתם באים לחגוג את יום ההולדת שלך אצלי במסעדת <span style="white-space:nowrap">או סי די!</span></strong>
+      <p>מחכה לכם ליד הבר <span class="love">♥</span></p>
       <button class="gold homeBtn">למשחק נוסף</button>
     </div>
     <div id="confetti" aria-hidden="true"></div>
@@ -89,7 +90,7 @@
         <li>לחצי על הצנצנת כדי לכבוש את הירקות.</li>
         <li>לחצי על הסועד המתאים כדי להגיש לו את הצנצנת.</li>
       </ol>
-      <p>לכל סועד יש שעון משלו. כשהמד הופך לאדום, מהרי להגיש! אם הסועד עוזב רעב, מאבדים לב.</p>
+      <p>לכל סועד יש שעון משלו. כשהמד הופך לאדום, מהרי להגיש! אם סועד עוזב רעב, את מאבדת לב.</p>
     </div>
     <p id="message"></p>
     <button id="primary" class="green"></button>

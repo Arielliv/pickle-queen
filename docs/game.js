@@ -104,8 +104,9 @@ function begin(){
 
 function updateHUD(){
   $('#count').textContent=served+' / '+goal;
+  $('#count').setAttribute('aria-label',served+' מתוך '+goal);
   $('#hearts').innerHTML=[0,1,2].map(n=>'<svg class="'+(n<lives?'':'lost')+'"><use href="#heart"/></svg>').join('');
-  $('#hearts').setAttribute('aria-label','נותרו '+lives+' לבבות');
+  $('#hearts').setAttribute('aria-label',['לא נשארו לבבות','נשאר לב אחד','נשארו שני לבבות','נשארו שלושה לבבות'][lives]);
 }
 
 function spawn(index){
@@ -128,11 +129,11 @@ function spawn(index){
   el.className='guest';
   el.disabled=false;
   el.hidden=false;
-  el.setAttribute('aria-label','הגשה לסועד שהזמין '+order.map(i=>vegetables[i]).join(', '));
+  const orderLabel='הגשת ההזמנה של '+order.map(i=>vegetables[i]).join(', ');
   el.innerHTML='<span class="ticket"><span class="bubble"><span class="order">'+order.map(food).join('')+
     '</span></span><span class="watch"><span class="timer"><i></i></span><b></b></span></span>'+
     '<span class="diner"><img class="patron" src="assets/cast'+face+'.webp" alt=""><span class="effects" aria-hidden="true"></span></span>';
-  const s=slots[index]={order,face,duration,expires:time+duration,state:'hungry',el,
+  const s=slots[index]={order,face,duration,expires:time+duration,state:'hungry',el,orderLabel,
     bar:el.querySelector('.timer i'),clock:el.querySelector('.watch b'),image:el.querySelector('.patron')};
   patience(s);
   showTip();
@@ -152,6 +153,8 @@ function patience(s){
   if(s.seconds!==seconds){
     s.seconds=seconds;
     s.clock.textContent=seconds;
+    const remaining=seconds===1?'נותרה שנייה אחת':seconds===2?'נותרו שתי שניות':'נותרו '+seconds+' שניות';
+    s.el.setAttribute('aria-label',s.orderLabel+'. '+remaining);
   }
   const segments=Math.ceil(8*left/s.duration);
   if(segments!==s.segments){
@@ -194,6 +197,7 @@ function renderJar(){
   $('#cook').classList.toggle('working',phase==='mix');
   $('#pickle').className=phase==='mix'?'mixing':phase;
   $('#pickle').disabled=phase==='mix';
+  $('#pickle').setAttribute('aria-label',phase==='mix'?'הירקות בכבישה':phase==='ready'?'הצנצנת מוכנה להגשה':'לכבוש את הירקות');
   $('.action').textContent=phase==='mix'?'כובשים…':phase==='ready'?'מוכן!':'לכבוש!';
   $('#undoVeg').disabled=!jar.length || phase==='mix';
   all('.veg').forEach(el=>el.disabled=phase!=='fill');
@@ -269,7 +273,7 @@ function settle(index,success){
     s.bite=time+biteMs;
     s.full=s.bite+760+s.order.length*110;
     s.exit=s.full+820;
-    react(s,'bite','cast','יאמי!');
+    react(s,'bite','cast','איזה ריח!');
     const snack=document.createElement('span');
     snack.className='snack';
     snack.innerHTML=food(s.order[0]);
@@ -301,12 +305,12 @@ function settle(index,success){
 function reaction(s){
   if(s.state==='meal'){
     if(time>=s.full && s.el.dataset.mood!=='happy'){
-      react(s,'happy','cast',pick(['תודה!','איזה קראנץ׳!','מושלם!','טעים בטירוף!','אלופה!']));
+      react(s,'happy','cast',pick(['תודה!','איזה טעם!','מושלם!','טעים בטירוף!','אלופה!']));
       s.el.querySelector('.effects').innerHTML='<svg><use href="#heart"/></svg>'.repeat(3);
       pop(820,1420);
     }else if(time>=s.bite && time<s.full && s.el.dataset.mood==='bite'){
       s.el.querySelector('.snack').remove();
-      react(s,'chewing','chewing','קראנץ׳!');
+      react(s,'chewing','chewing','מממ…');
       pop(230,68,0,.07);
       pop(300,85,.12,.08);
     }
