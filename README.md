@@ -1,25 +1,79 @@
-# מלכת החמוצים
+# Pickle Queen · מלכת החמוצים
 
-[למשחק בטלפון או במחשב](https://arielliv.github.io/pickle-queen/)
+[**Play in your browser**](https://arielliv.github.io/pickle-queen/) · [How it works](#how-it-works) · [Run locally](#run-locally)
 
-## איך משחקים?
+Pickle Queen is a Hebrew arcade game inspired by the Israeli classic *Falafel King* (מלך הפלאפל). You're running a seaside pickle bar with one jar and two seats. Can you serve eight orders before three hungry guests walk out?
 
-בחרי את הירקות שמופיעים בבועה של אחד הסועדים. הסדר לא משנה. לחצי על הצנצנת כדי לכבוש את הירקות, ואז על הסועד כדי להגיש לו אותה.
+[![The chef holds up a jar of pickles for four guests at a seaside bar](docs/assets/cover.webp)](https://arielliv.github.io/pickle-queen/)
 
-להזמנה הראשונה יש לך 26 שניות. אחר כך לכל סועד יש קצב משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. בשליש האחרון של הזמן הוא הופך לאדום. בזמן שסועד אחד אוכל, אפשר כבר להכין את ההזמנה הבאה.
+## How to play
 
-כדי לנצח, הגישי שמונה הזמנות לפני ששלושה סועדים יעזבו רעבים. בכל ניסיון חוזר תקבלי עוד זמן, עד ארבע תוספות.
+1. Tap **למשחק** (Play). The first guest gives you 26 seconds to learn the controls.
+2. Pick the vegetables shown in one guest's speech bubble, in any order. Tap **ביטול** (Undo) to remove the last one.
+3. Tap the jar or **לכבוש!** (Pickle!) and wait for the lid to close.
+4. When the jar says **מוכן!** (Ready!), tap the guest who ordered it. You can start the next order while they eat.
 
-## הפעלה במחשב
+Each guest has a countdown. Orange means they're getting impatient. Red means 30% or less of their time remains. A guest who leaves hungry costs you one heart. Each retry adds five seconds per order, up to 20 extra seconds.
 
-כל קובצי המשחק נמצאים בתיקייה `docs`. אפשר להפעיל את המשחק בכל שרת קבצים סטטיים. אם מותקנים במחשב פייתון 3 ומנהל החבילות של נוד, הריצו `npm start` ופתחו את [המשחק המקומי](http://127.0.0.1:8143/).
+## How it works
 
-## פרסום
+The game runs entirely in the browser using HTML, CSS, and vanilla JavaScript. The browser renders the scene as layered images and buttons. All assets ship with the game, so deployment requires only a static file server.
 
-האתר בגיטהאב מתפרסם מהתיקייה `docs` בענף `main`. אם מעבירים את המשחק לשרת אחר, יש לעדכן גם את כתובת תמונת השיתוף בקובץ `docs/index.html`.
+### Game loop and order matching
 
-## בדיקות
+[`docs/game.js`](docs/game.js) uses `requestAnimationFrame` to advance a shared game clock by the elapsed milliseconds between frames. Every guest has an individual deadline on that clock. Pausing freezes both the deadlines and the pickling process. Switching away from the tab automatically pauses the game.
 
-במחשב שמותקן בו כרום, הריצו `npm ci`, הפעילו את השרת המקומי והריצו `npm test` בחלון מסוף נוסף. לבדיקות במנוע של ספארי הריצו `npx playwright install webkit` ואחר כך `WEBKIT=1 npm test`. לבדיקת האתר שפורסם, הגדירו את כתובתו במשתנה הסביבה `GAME_URL`.
+The jar progresses through `fill` → `mix` → `ready`. The game compares sorted copies of the selected vegetables and the requested ingredients, so the order of taps doesn't matter. Pickling takes 1.05 seconds. The guest's clock keeps ticking during that time, so a last-second order is only safe once it's served.
 
-הגופן רוביק מופץ עם [רישיון הגופן](docs/assets/Rubik-LICENSE.txt).
+The two seats update independently. A guest can take a bite, chew, smile, and leave while another guest is still waiting. After the final order or the loss of the last heart, the game waits for the last reaction to finish before changing screens.
+
+### Rendering, input, and sound
+
+| Technology | Role in the game |
+| --- | --- |
+| [HTML](docs/index.html) and inline SVG | Native buttons handle taps and clicks. Hebrew language and right-to-left direction are set on the document. SVG symbols supply the controls and hearts. |
+| [CSS](docs/style.css) | Aspect-ratio media queries arrange the vegetables beside the jar on phones and across the counter on wide screens. Safe-area insets keep controls clear of screen edges. |
+| WebP sprites and CSS keyframes | Swapping portraits changes each guest's expression. Keyframes animate entrances, chewing, exits, bubbling brine, and the lid. The game respects the device's reduced-motion setting. |
+| Web Animations API | The game measures the positions of the tapped vegetable, jar, and guest to calculate flight paths for the current screen size. |
+| Web Audio API and HTML audio | Oscillators generate short feedback sounds. A separate audio element loops the [soundtrack](docs/assets/bar.mp3). One mute control handles both. |
+
+## Run locally
+
+With Python 3 installed, run this command from the repository root. No build or package installation is needed to play.
+
+```sh
+python3 -m http.server 8143 --directory docs --bind 127.0.0.1
+```
+
+Open [the local game](http://127.0.0.1:8143/). If you have npm installed, `npm start` runs the same command.
+
+## Test with Playwright
+
+Keep the server running and open a second terminal. The tests use Node.js 20 or newer, npm, and an installed copy of Google Chrome by default.
+
+```sh
+npm ci
+npm test
+```
+
+On macOS or Linux, these commands run the same tests in WebKit.
+
+```sh
+npx playwright install webkit
+WEBKIT=1 npm test
+```
+
+- [Reaction tests](tests/reactions.cjs) check changes in patience, timeouts, pausing mid-pickle, last-second service, and happy departures.
+- [Gameplay tests](tests/game.cjs) play through wins and losses across four viewport sizes. They also check undo, incorrect deliveries, retries, and Hebrew interface text.
+
+Set `GAME_URL` to run the tests against a deployed site instead of the local server.
+
+## Deployment
+
+GitHub Pages publishes [`docs/`](docs/) from the `main` branch. To host the game elsewhere, publish the contents of that directory and update the `og:image` URL in [`index.html`](docs/index.html) for link previews.
+
+## Author
+
+**Ariel Livshits** · [LinkedIn](https://www.linkedin.com/in/ariel-livshits-b11b95142) · [GitHub](https://github.com/Arielliv)
+
+The bundled Rubik typeface is distributed under the [SIL Open Font License](docs/assets/Rubik-LICENSE.txt).
