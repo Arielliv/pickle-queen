@@ -15,7 +15,7 @@ async function play(browser, width,height){
   const select=async name=>tap('.veg:has([alt="'+name+'"])');
   async function checkHebrew(){
     const labels=await page.evaluate(()=>[
-      document.title,document.body.innerText,
+      document.title,document.body.innerText.replace(document.querySelector('#ending').hidden?'':'OCD',''),
       ...Array.from(document.querySelectorAll('[aria-label],[alt]'),el=>el.getAttribute('aria-label')||el.getAttribute('alt'))
     ].join(' '));
     assert.doesNotMatch(labels,/[a-z]/i);
@@ -60,7 +60,8 @@ async function play(browser, width,height){
   }
   await page.waitForSelector('#ending:visible');
   assert.match(await page.locator('#ending').innerText(),/מותק/);
-  assert.match(await page.locator('#ending').innerText(),/או סי די/);
+  assert.equal(await page.locator('#ending bdi[dir=ltr][lang=en]').textContent(),'OCD');
+  assert.match(await page.locator('#ending').innerText(),/מסעדת OCD!/);
   await checkHebrew();
   await tap('.invitation button');
   await tap('#start');
