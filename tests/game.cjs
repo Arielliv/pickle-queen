@@ -57,7 +57,7 @@ async function play(browser, width,height){
   await page.waitForSelector('#pickle.ready');
   await tap('.guest:visible');
   // Advance the game clock through 3 customer timeouts, preserving the actual update loop.
-  await page.evaluate(()=>{for(let i=0;i<7;i++){if(mode==='playing') {time+=21000;last=performance.now();frame(last)}}});
+  await page.evaluate(()=>{for(let i=0;i<9 && mode==='playing';i++)update(35000)});
   assert(!await hidden('dialog'));
   assert(await hidden('#ending'));
   await tap('#primary');

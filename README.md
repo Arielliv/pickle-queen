@@ -2,7 +2,7 @@
 
 [Play on GitHub Pages](https://arielliv.github.io/pickle-queen/)
 
-A Hebrew, right-to-left arcade game. Match one customer's vegetables in any order, tap the jar to pickle them, then tap that customer. The first order is untimed. Complete eight orders before three customers run out of patience. Retries extend the timers.
+A Hebrew, right-to-left arcade game. Match one customer's vegetables in any order, tap the jar to pickle them, then tap that customer. The first guest gives you 26 seconds to learn the controls. Subsequent guests have individual countdowns. The meter turns orange as guests grow impatient and red in the last 30% of their wait. You can serve the next customer while the previous one eats. Complete eight orders before three customers run out of patience. Retries extend the timers.
 
 ## Run locally
 

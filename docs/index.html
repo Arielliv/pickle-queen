@@ -11,8 +11,8 @@
   <meta property="og:image" content="https://arielliv.github.io/pickle-queen/assets/cover.webp">
   <title>מלכת החמוצים</title>
   <link rel="icon" href="assets/food0.webp">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="game.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="game.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -41,6 +41,7 @@
     <button class="round gold left" aria-label="מסך מלא" id="fullscreen" hidden><svg><use href="#expand"/></svg></button>
   </section>
   <section id="bar" hidden aria-label="בר החמוצים">
+    <div class="gulls" aria-hidden="true"><i></i><i></i><i></i></div>
     <header>
       <div id="hearts" aria-label="חיים"></div>
       <div class="meter"><span>הזמנות</span><b id="count" dir="ltr">0 / 8</b></div>
@@ -48,7 +49,7 @@
     <div class="people">
       <button class="guest" hidden></button>
       <button class="guest" hidden></button>
-      <img id="cook" src="assets/chef0.webp" alt="">
+      <img id="cook" src="assets/cook.webp" alt="">
     </div>
     <div class="worktop">
       <div id="tip" role="status"></div>
@@ -56,7 +57,7 @@
       <div class="center">
         <button id="pickle" aria-label="לכבוש את הירקות">
           <span class="jar">
-            <span class="liquid"></span><span class="contents"></span><span class="glass"></span>
+            <span class="brine"><span class="liquid"></span></span><span class="contents"></span><span class="fizz" aria-hidden="true"></span><span class="glass"></span><span class="lid"></span><span class="burst" aria-hidden="true">✦</span>
           </span>
           <span class="green action">לכבוש!</span>
         </button>
@@ -88,7 +89,7 @@
         <li>לחצי על הצנצנת כדי לכבוש את הירקות.</li>
         <li>לחצי על הסועד המתאים כדי להגיש לו את הצנצנת.</li>
       </ol>
-      <p>כשהזמן בבועה נגמר, מאבדים לב. בהזמנה הראשונה אפשר להתאמן בלי לחץ.</p>
+      <p>לכל סועד יש שעון משלו. כשהמד הופך לאדום, מהרי להגיש! אם הסועד עוזב רעב, מאבדים לב.</p>
     </div>
     <p id="message"></p>
     <button id="primary" class="green"></button>
