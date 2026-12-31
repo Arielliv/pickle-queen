@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3f1d12">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="בר החמוצים פתוח! כמה הזמנות תספיקי להגיש?">
+  <meta property="og:title" content="מלכת החמוצים">
+  <meta property="og:description" content="בר החמוצים פתוח! כמה הזמנות תספיקי להגיש?">
+  <meta property="og:image" content="https://arielliv.github.io/pickle-queen/assets/cover.webp">
+  <title>מלכת החמוצים</title>
+  <link rel="icon" href="assets/food0.webp">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sound-on" viewBox="0 0 40 40"><path d="M5 15h6l9-8v26l-9-8H5Z" fill="currentColor"/><path d="M26 14q6 6 0 12M31 8q11 12 0 24"/></symbol>
+  <symbol id="sound-off" viewBox="0 0 40 40"><path d="M5 15h6l9-8v26l-9-8H5Z" fill="currentColor"/><path d="m26 15 10 10m0-10L26 25"/></symbol>
+  <symbol id="expand" viewBox="0 0 40 40"><path stroke-width="5" d="M15 7H7v8m18-8h8v8M7 25v8h8m18-8v8h-8"/></symbol>
+  <symbol id="shrink" viewBox="0 0 40 40"><path stroke-width="5" d="M7 15h8V7m10 0v8h8M7 25h8v8m10 0v-8h8"/></symbol>
+  <symbol id="play" viewBox="0 0 40 40"><path d="M8 5q0-4 4-2l24 14q4 3 0 6L12 37q-4 2-4-2Z" fill="#fffbd4"/></symbol>
+  <symbol id="bars" viewBox="0 0 40 40"><path stroke-width="8" d="M13 9v22M27 9v22"/></symbol>
+  <symbol id="heart" viewBox="0 0 40 40"><path d="M20 36C-17 13 12-6 20 11 30-6 55 14 20 36Z" fill="currentColor" stroke="#47150c"/><path d="M8 15q0-4 5-4" stroke="#fff9d2"/></symbol>
+  <symbol id="undo" viewBox="0 0 40 40"><path stroke-width="4" d="M5 14h19a10 10 0 1 1 0 20h-8M14 5l-9 9 9 9"/></symbol>
+  <symbol id="cross" viewBox="0 0 40 40"><path d="m10 10 20 20m-20 0 20-20" stroke-width="6"/></symbol>
+</svg>
+<main>
+  <section id="home" aria-label="תפריט ראשי">
+    <picture>
+      <source media="(max-aspect-ratio: 9/10)" srcset="assets/mobile.webp">
+      <img class="backdrop" src="assets/cover.webp" alt="">
+    </picture>
+    <h1><img src="assets/title.webp" alt="מלכת החמוצים"><span aria-hidden="true"></span></h1>
+    <div class="shine" aria-hidden="true"></div>
+    <div class="menu">
+      <button class="green" id="start">למשחק<svg><use href="#play"/></svg></button>
+      <button class="gold" id="help">איך משחקים?</button>
+    </div>
+    <button class="round gold left" aria-label="מסך מלא" id="fullscreen" hidden><svg><use href="#expand"/></svg></button>
+  </section>
+  <section id="bar" hidden aria-label="בר החמוצים">
+    <header>
+      <div id="hearts" aria-label="חיים"></div>
+      <div class="meter"><span>הזמנות</span><b id="count" dir="ltr">0 / 8</b></div>
+    </header>
+    <div class="people">
+      <button class="guest" hidden></button>
+      <button class="guest" hidden></button>
+      <img id="cook" src="assets/chef0.webp" alt="">
+    </div>
+    <div class="worktop">
+      <div id="tip" role="status"></div>
+      <div class="rack"></div>
+      <div class="center">
+        <button id="pickle" aria-label="לכבוש את הירקות">
+          <span class="jar">
+            <span class="liquid"></span><span class="contents"></span><span class="glass"></span>
+          </span>
+          <span class="green action">לכבוש!</span>
+        </button>
+        <button id="undoVeg" class="gold"><svg><use href="#undo"/></svg>ביטול</button>
+      </div>
+      <div class="rack"></div>
+    </div>
+    <button class="round gold left" id="pause" aria-label="השהיה"><svg><use href="#bars"/></svg></button>
+  </section>
+  <section id="ending" hidden>
+    <img src="assets/chef1.webp" id="host" alt="">
+    <div class="paper invitation">
+      <h2>יום הולדת שמח, מותק!</h2>
+      <p>כאן רז רהב. אחרי כל מה שהגשת היום, עכשיו תורי לבשל בשבילך.</p>
+      <strong>אתם באים לחגוג את יום ההולדת שלך אצלי במסעדה!</strong>
+      <p>מחכה לכם על הבר <span class="love">♥</span></p>
+      <button class="gold homeBtn">למשחק נוסף</button>
+    </div>
+    <div id="confetti" aria-hidden="true"></div>
+  </section>
+  <button class="round gold right" id="audio" aria-label="השתקת צלילים"><svg><use href="#sound-on"/></svg></button>
+  <dialog class="paper" aria-labelledby="heading">
+    <button id="close" class="gold round" aria-label="סגירה"><svg><use href="#cross"/></svg></button>
+    <h2 id="heading"></h2>
+    <div id="rules">
+      <p>הגישי 8 הזמנות לפני שייגמרו הלבבות.</p>
+      <ol>
+        <li>בחרי את הירקות שבבועה של אחד הסועדים. הסדר לא משנה.</li>
+        <li>לחצי על הצנצנת כדי לכבוש את הירקות.</li>
+        <li>לחצי על הסועד המתאים כדי להגיש לו את הצנצנת.</li>
+      </ol>
+      <p>כשהזמן בבועה נגמר, מאבדים לב. בהזמנה הראשונה אפשר להתאמן בלי לחץ.</p>
+    </div>
+    <p id="message"></p>
+    <button id="primary" class="green"></button>
+    <button class="gold homeBtn" id="exit">לתפריט הראשי</button>
+  </dialog>
+</main>
+<audio id="music" preload="none" src="assets/bar.mp3" loop></audio>
+</body>
+</html>

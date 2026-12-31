@@ -1,0 +1,14 @@
+{
+  "name": "pickle-queen",
+  "version": "1.0.0",
+  "description": "A Hebrew arcade pickling game for phone and desktop",
+  "scripts": {
+    "test": "node tests/game.cjs",
+    "start": "python3 -m http.server 8143 --directory docs --bind 127.0.0.1"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}

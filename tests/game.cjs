@@ -1,0 +1,73 @@
+const assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright');
+const base=process.env.GAME_URL || 'http://127.0.0.1:8143/';
+async function play(browser, width,height){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true, reducedMotion:width===320?'reduce':'no-preference'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+  page.setDefaultTimeout(4600);
+  await page.goto(base);
+  const tap=q=>page.locator(q).tap();
+  const hidden=q=>page.locator(q).isHidden();
+  const count=()=>page.locator('#count').textContent();
+  const order=async n=>page.locator('.guest').nth(n).locator('.order img').evaluateAll(els=>els.map(el=>el.alt));
+  const select=async name=>tap('.veg:has([alt="'+name+'"])');
+  await tap('#help');
+  await tap('#primary');
+  await tap('#audio');
+  assert(await page.locator('audio').evaluate(el=>el.paused));
+  await tap('#audio');
+  await tap('#pause');
+  assert(!await hidden('dialog'));
+  await tap('#primary');
+  assert(await hidden('dialog'));
+  assert(await hidden('#ending'));
+  for(let i=0;i<8;i++){
+    const n=i%2;
+    if(i===1)await page.waitForTimeout(2950);
+    await page.locator('.guest').nth(n).locator('.order').waitFor();
+    const ingredients=await order(n);
+    assert(ingredients.length>=1 && ingredients.length<=3);
+    if(i===0){
+      await tap('.veg:not(:has([alt="'+ingredients[0]+'"])) >> nth=0');
+      assert.equal(await page.locator('#pickle .contents img').count(),0);
+    }
+    await select(ingredients[0]);
+    await tap('#undoVeg');
+    assert.equal(await page.locator('#pickle .contents img').count(),0);
+    for(const ingredient of ingredients.reverse())await select(ingredient);
+    await tap('#pickle');
+    await page.waitForSelector('#pickle.ready');
+    if(i===1){
+      await page.locator('.guest').nth(1-n).tap();
+      assert.equal(await count(), '1 / 8');
+    }
+    await page.locator('.guest').nth(n).tap();
+    assert.equal(await count(),(i+1)+' / 8');
+    assert(await hidden('#ending'));
+  }
+  await page.waitForSelector('#ending:visible');
+  assert.match(await page.locator('#ending').innerText(),/מותק/);
+  await tap('.invitation button');
+  await tap('#start');
+  await select((await order(0))[0]);
+  await tap('#pickle');
+  await page.waitForSelector('#pickle.ready');
+  await tap('.guest:visible');
+  // Advance the game clock through 3 customer timeouts, preserving the actual update loop.
+  await page.evaluate(()=>{for(let i=0;i<7;i++){if(mode==='playing') {time+=21000;last=performance.now();frame(last)}}});
+  assert(!await hidden('dialog'));
+  assert(await hidden('#ending'));
+  await tap('#primary');
+  assert.equal(await count(),'0 / 8');
+  assert.equal(await page.locator('#hearts .lost').count(),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Passed',width,height);
+}
+(async()=>{
+  const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:'chrome'});
+  try {await Promise.all([[390,844],[320,568],[844,390],[1366,768]].map(d=>play(browser,...d)))}
+  finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
