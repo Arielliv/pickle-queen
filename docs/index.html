@@ -12,8 +12,9 @@
   <meta property="og:image" content="https://arielliv.github.io/pickle-queen/assets/cover.webp">
   <title>מלכת החמוצים</title>
   <link rel="icon" href="assets/food0.webp">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="game.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="game.js?v=5"></script>
+  <script type="module" src="results.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -26,6 +27,7 @@
   <symbol id="heart" viewBox="0 0 40 40"><path d="M20 36C-17 13 12-6 20 11 30-6 55 14 20 36Z" fill="currentColor" stroke="#47150c"/><path d="M8 15q0-4 5-4" stroke="#fff9d2"/></symbol>
   <symbol id="undo" viewBox="0 0 40 40"><path stroke-width="4" d="M5 14h19a10 10 0 1 1 0 20h-8M14 5l-9 9 9 9"/></symbol>
   <symbol id="cross" viewBox="0 0 40 40"><path d="m10 10 20 20m-20 0 20-20" stroke-width="6"/></symbol>
+  <symbol id="cup" viewBox="0 0 40 40"><path d="M10 8H3q0 15 12 13M30 8h7q0 15-12 13M20 24v9m-8 2h16"/><path d="M10 5h20q0 20-10 20T10 5Z" fill="#fff59c"/><path d="M20 10v8m-4-4h8" stroke-width="3"/></symbol>
 </svg>
 <main>
   <section id="home" aria-label="תפריט ראשי">
@@ -37,7 +39,10 @@
     <div class="shine" aria-hidden="true"></div>
     <div class="menu">
       <button class="green" id="start">למשחק<svg><use href="#play"/></svg></button>
-      <button class="gold" id="help">איך משחקים?</button>
+      <div class="menuRow">
+        <button class="gold" id="help">איך משחקים?</button>
+        <button class="gold standings"><svg><use href="#cup"/></svg>טבלת השיאים</button>
+      </div>
     </div>
     <button class="round gold left" aria-label="מסך מלא" id="fullscreen" hidden><svg><use href="#expand"/></svg></button>
   </section>
@@ -45,7 +50,7 @@
     <div class="gulls" aria-hidden="true"><i></i><i></i><i></i></div>
     <header>
       <div id="hearts" aria-label="חיים"></div>
-      <div class="meter"><span>הזמנות</span><b id="count" dir="ltr">0 / 8</b></div>
+      <div class="meter"><span>הזמנות</span><b id="count" dir="ltr">0</b><span class="liveScore"><b id="points" dir="ltr">0</b> נק׳</span></div>
     </header>
     <div class="people">
       <button class="guest" hidden></button>
@@ -68,6 +73,31 @@
     </div>
     <button class="round gold left" id="pause" aria-label="השהיה"><svg><use href="#bars"/></svg></button>
   </section>
+  <section id="results" hidden aria-labelledby="outcome">
+    <div class="scoreChef">
+      <img src="assets/chef1.webp" alt="השף מציג את הניקוד">
+      <div class="plaque"><span>הניקוד שלך</span><b id="score" dir="ltr"></b></div>
+    </div>
+    <div class="paper resultCard">
+      <h2 id="outcome" tabindex="-1"></h2>
+      <div id="breakdown">
+        <span>הזמנות<b id="ordersScore" dir="ltr"></b></span>
+        <span>ניקוד בסיס<b id="baseScore" dir="ltr"></b></span>
+        <span>מהירות<b id="speedScore" dir="ltr"></b></span>
+      </div>
+      <form id="scoreForm" autocomplete="off">
+        <label for="nickname">כינוי לטבלת השיאים</label>
+        <input id="nickname" maxlength="20" dir="auto" placeholder="הכינוי שלך" autocapitalize="words" enterkeyhint="done" required aria-describedby="saveNote">
+        <p id="saveNote" role="status"></p>
+        <button class="green" id="saveScore">שמירת השיא</button>
+      </form>
+      <div class="resultActions">
+        <button class="gold" id="replay">משחק נוסף</button>
+        <button class="gold standings"><svg><use href="#cup"/></svg>טבלת השיאים</button>
+      </div>
+      <button class="homeBtn returnMenu">לתפריט הראשי</button>
+    </div>
+  </section>
   <section id="ending" hidden>
     <img src="assets/chef1.webp" id="host" alt="השף רז רהב מגיש לך עוגת יום הולדת">
     <div class="paper invitation">
@@ -77,24 +107,33 @@
       <p>מחכה לכם ליד הבר <span class="love">♥</span></p>
       <button class="gold homeBtn">למשחק נוסף</button>
     </div>
-    <div id="confetti" aria-hidden="true"></div>
   </section>
+  <div id="confetti" aria-hidden="true"></div>
   <button class="round gold right" id="audio" aria-label="השתקת צלילים"><svg><use href="#sound-on"/></svg></button>
-  <dialog class="paper" aria-labelledby="heading">
+  <dialog id="gameDialog" class="paper" aria-labelledby="heading">
     <button id="close" class="gold round" aria-label="סגירה"><svg><use href="#cross"/></svg></button>
     <h2 id="heading"></h2>
     <div id="rules">
-      <p>הגישי 8 הזמנות לפני שייגמרו הלבבות.</p>
+      <p>כמה הזמנות תספיקי להגיש? המשחק נמשך עד שנגמרים שלושת הלבבות.</p>
       <ol>
         <li>בחרי את הירקות שבבועה של אחד הסועדים. הסדר לא משנה.</li>
         <li>לחצי על הצנצנת כדי לכבוש את הירקות.</li>
         <li>לחצי על הסועד המתאים כדי להגיש לו את הצנצנת.</li>
       </ol>
       <p>לכל סועד יש שעון משלו. כשהמד הופך לאדום, מהרי להגיש! אם סועד עוזב רעב, את מאבדת לב.</p>
+      <p>כל הזמנה שווה 1,000 נקודות ועוד עד 100 נקודות על מהירות. ככל שמגישים יותר הזמנות, הסועדים נעשים פחות סבלניים.</p>
     </div>
     <p id="message"></p>
     <button id="primary" class="green"></button>
     <button class="gold homeBtn" id="exit">לתפריט הראשי</button>
+  </dialog>
+  <dialog id="board" class="paper" aria-labelledby="boardTitle">
+    <button id="closeBoard" class="gold round" aria-label="סגירה"><svg><use href="#cross"/></svg></button>
+    <svg class="trophy" aria-hidden="true"><use href="#cup"/></svg>
+    <h2 id="boardTitle">טבלת השיאים</h2>
+    <p id="boardNote" role="status"></p>
+    <ol id="leaders"></ol>
+    <button class="gold" id="backBoard">חזרה</button>
   </dialog>
 </main>
 <audio id="music" preload="none" src="assets/bar.mp3" loop></audio>

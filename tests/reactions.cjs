@@ -39,7 +39,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:8143/';
     await page.waitForSelector('[data-mood="happy"] .effects svg');
     await page.waitForSelector('.guest.depart[data-mood="happy"]');
     assert.equal(await page.locator('#hearts .lost').count(),1);
-    assert.equal(await page.locator('#count').textContent(),'1 / 8');
+    assert.equal(await page.locator('#count').textContent(),'1');
     await page.waitForSelector('.guest:first-child .order');
     assert.equal(await page.locator('.watch').count(),2);
     const bounds=await page.locator('#cook,.diner').evaluateAll(els=>els.map(el=>[el.offsetWidth,el.offsetHeight]));

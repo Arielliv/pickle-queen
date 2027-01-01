@@ -1,0 +1,17 @@
+{
+  "name": "pickle-queen-rankings",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "pickle-queen-rankings",
+    "database_id": "9d8b4d60-2384-4e35-9ec4-2b89d4cdbef6"
+  }],
+  "ratelimits": [{
+    "name": "SUBMISSIONS",
+    "namespace_id": "8237126",
+    "simple": {"limit": 15, "period": 60}
+  }]
+}

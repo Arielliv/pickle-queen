@@ -1,16 +1,15 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const goal = 8;
 const vegetables = ['מלפפון','גזר','בצל סגול','כרובית','פלפל חריף','סלק'];
 const patrons = all('.guest');
-const dialog = $('dialog');
+const dialog = $('#gameDialog');
 const music = $('#music');
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const food = i => '<img src="assets/food'+i+'.webp" alt="'+vegetables[i]+'">';
 const same = (a,b) => [...a].sort().join() === [...b].sort().join();
-let mode = 'home', served, lives, jar, slots, phase, mixing, notice, until, time, last, attempts=0;
-let muted = false, context, finishAt;
+let mode = 'home', served, lives, jar, slots, phase, mixing, notice, until, time, last;
+let muted = false, context, finishAt, bonus;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mixMs = 1050;
 const biteMs = 420;
@@ -23,7 +22,7 @@ for(let i=0;i<14;i++){
 music.volume = .4;
 
 function syncAudio(){
-  if (muted || document.hidden || !['playing','won'].includes(mode)) music.pause();
+  if (muted || document.hidden || !['playing','won','results'].includes(mode)) music.pause();
   else music.play().catch(()=>{});
   $('#audio use').setAttribute('href',muted?'#sound-off':'#sound-on');
   $('#audio').setAttribute('aria-label',muted?'הפעלת צלילים':'השתקת צלילים');
@@ -56,21 +55,22 @@ function screen(next){
     }
   }
   $('#home').hidden=mode!=='home';
-  $('#bar').hidden=!['playing','paused','lost'].includes(mode);
+  $('#bar').hidden=!['playing','paused'].includes(mode);
+  $('#results').hidden=mode!=='results';
   $('#ending').hidden=mode!=='won';
+  $('#confetti').replaceChildren();
   syncAudio();
 }
 
 function modal(kind){
-  const help=kind==='help', lost=kind==='lost';
+  const help=kind==='help';
   if (!help) screen(kind);
-  $('#heading').textContent=help?'איך משחקים?':lost?'נגמרו הלבבות':'הפסקה קטנה';
+  $('#heading').textContent=help?'איך משחקים?':'הפסקה קטנה';
   $('#rules').hidden=!help;
   $('#message').hidden=help;
-  $('#message').textContent='הגשת '+served+' מתוך '+goal+' הזמנות.'+(lost?' בסיבוב הבא יהיה לך יותר זמן.':'');
-  $('#primary').textContent=help?'למשחק':lost?'ננסה שוב':'להמשיך';
+  $('#message').textContent='הזמנות שהוגשו: '+served+' · ניקוד: '+$('#points').textContent;
+  $('#primary').textContent=help?'למשחק':'להמשיך';
   $('#exit').hidden=help;
-  $('#close').hidden=lost;
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -87,6 +87,7 @@ function begin(){
   dialog.close();
   document.querySelectorAll('.flight').forEach(el=>el.remove());
   served=0;
+  bonus=0;
   finishAt=0;
   lives=3;
   time=until=mixing=0;
@@ -103,8 +104,8 @@ function begin(){
 }
 
 function updateHUD(){
-  $('#count').textContent=served+' / '+goal;
-  $('#count').setAttribute('aria-label',served+' מתוך '+goal);
+  $('#count').textContent=served;
+  $('#points').textContent=(served*1000+bonus).toLocaleString('en-US');
   $('#hearts').innerHTML=[0,1,2].map(n=>'<svg class="'+(n<lives?'':'lost')+'"><use href="#heart"/></svg>').join('');
   $('#hearts').setAttribute('aria-label',['לא נשארו לבבות','נשאר לב אחד','נשארו שני לבבות','נשארו שלושה לבבות'][lives]);
 }
@@ -123,8 +124,11 @@ function spawn(index){
   }
   if(other?.order && same(order,other.order)) order[0]=pool[0];
   // Each ticket owns a clock. Guests have slightly different patience.
-  const seconds=served===0?26:(served<3?15:served<6?13:11)+[1,0,2,-1,0,1][face];
-  const duration=(seconds+Math.min(attempts,4)*5)*1000;
+  // After eight orders, shorten new tickets gradually. Never change a seated guest's timer.
+  const rush=Math.max(0,Math.floor((served-8)/4));
+  const base=served<3?15:served<6?13:11-rush;
+  const seconds=served===0?26:Math.max(5,base+[1,0,2,-1,0,1][face]);
+  const duration=seconds*1000;
   const el=patrons[index];
   el.className='guest';
   el.disabled=false;
@@ -172,7 +176,7 @@ function matching(){ return slots.findIndex(s=>active(s) && same(s.order,jar)) }
 
 function showTip(){
   const suggested=slots[0]?.order?.[0];
-  const hint = served===goal?'כל הכבוד, מלכת החמוצים!':
+  const hint = !lives?'נגמרו הלבבות':
     time<until ? notice :
     !slots.some(active)?(slots.some(s=>s?.state==='meal')?'בתיאבון!':'עוד רגע מגיעים סועדים…'):
     phase==='mix'?'כובשים…':
@@ -269,6 +273,8 @@ function settle(index,success){
   s.el.classList.remove('correct');
   if(success){
     served++;
+    const waited=time-(s.expires-s.duration);
+    bonus+=Math.max(0,100-Math.floor(waited/200));
     s.state='meal';
     s.bite=time+biteMs;
     s.full=s.bite+760+s.order.length*110;
@@ -299,7 +305,7 @@ function settle(index,success){
   updateHUD();
   renderJar();
   // Let the final guest finish reacting before showing the result.
-  if(!lives || served===goal)finishAt=s.arrival;
+  if(!lives)finishAt=s.arrival;
 }
 
 function reaction(s){
@@ -350,12 +356,16 @@ function deliver(guest){
   flight.onfinish=()=>holder.remove();
 }
 
-function win(){
-  attempts=0;
-  screen('won');
+function celebrate(){
   $('#confetti').innerHTML=Array.from({length:105},()=>'<i style="left:'+Math.random()*100+'%;background:'+pick(['#f74558','#ffd942','#0bf5cb','#a0f833','#fb75f8'])+';animation-delay:'+Math.random()*3+'s;animation-duration:'+(2.7+Math.random()*2)+'s"></i>').join('');
   pop(580,1400,0,.28);
   pop(1100,1850,.24,.32);
+}
+
+function finishRound(){
+  screen('results');
+  $('#results').dispatchEvent(new CustomEvent('roundend',{detail:{served,lives,bonus}}));
+  if(served>0)celebrate();
 }
 
 function update(delta){
@@ -374,10 +384,7 @@ function update(delta){
       else if(s.el)s.el.hidden=true;
     }else if(s.state!=='next')reaction(s);
   }
-  if(finishAt && time>=finishAt){
-    if(served===goal)win();
-    else {attempts++;modal('lost')}
-  }
+  if(finishAt && time>=finishAt)finishRound();
 }
 
 function frame(now){
@@ -404,11 +411,12 @@ $('#undoVeg').onclick=()=>{
   renderJar();
 };
 $('#start').onclick=begin;
+$('#replay').onclick=begin;
 $('#pause').onclick=()=>{if(mode==='playing')modal('paused')};
 $('#help').onclick=()=>{pop();modal('help')};
 $('#primary').onclick=()=>mode==='paused'?resume():begin();
 $('#close').onclick=resume;
-dialog.oncancel=e=>{e.preventDefault();if(mode!=='lost')resume()};
+dialog.oncancel=e=>{e.preventDefault();resume()};
 all('.homeBtn').forEach(el=>el.onclick=()=>{dialog.close();screen('home')});
 $('#audio').onclick=()=>{muted=!muted;syncAudio();pop()};
 if(document.fullscreenEnabled){

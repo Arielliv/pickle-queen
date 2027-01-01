@@ -4,7 +4,7 @@
 
 [**Play in your browser**](https://arielliv.github.io/pickle-queen/) · [How it works](#how-it-works) · [Run locally](#run-locally) · [עברית](#hebrew)
 
-Pickle Queen is a Hebrew arcade game inspired by the Israeli classic *Falafel King* (מלך הפלאפל). You're running a seaside pickle bar with one jar and two seats. Can you serve eight orders before three hungry guests walk out?
+Pickle Queen is a Hebrew arcade game inspired by the Israeli classic *Falafel King* (מלך הפלאפל). You're running a seaside pickle bar with one jar and two seats. How many orders can you serve before three hungry guests walk out?
 
 [![The chef holds up a jar of pickles for four guests at a seaside bar](docs/assets/cover.webp)](https://arielliv.github.io/pickle-queen/)
 
@@ -15,11 +15,19 @@ Pickle Queen is a Hebrew arcade game inspired by the Israeli classic *Falafel Ki
 3. Tap the jar or **לכבוש!** (Pickle!) and wait for the lid to close.
 4. When the jar says **מוכן!** (Ready!), tap the guest who ordered it. You can start the next order while they eat.
 
-Each guest has a countdown. Orange means they're getting impatient. Red means 30% or less of their time remains. A guest who leaves hungry costs you one heart. Each retry adds five seconds per order, up to 20 extra seconds.
+Each guest has a countdown. Orange means they're getting impatient. Red means 30% or less of their time remains. A guest who leaves hungry costs you one heart. There is no order limit. Guests gradually become less patient as you go, down to a minimum of five seconds. Each round starts with three hearts and the same timing rules.
+
+## Scoring and high scores
+
+Each order earns 1,000 points. Its speed bonus starts at 100 and drops by one every 200 milliseconds the guest waits, down to zero. The counter shows your orders and points throughout the round.
+
+When the last heart is gone, enter a nickname and tap **שמירת השיא** to publish your best score, or tap **משחק נוסף** to play again. The trophy button opens the top ten. Nicknames are public and case-insensitive. Friends who choose the same nickname share one record. The browser remembers the last nickname you saved on that device.
 
 ## How it works
 
-The game runs entirely in the browser using HTML, CSS, and vanilla JavaScript. The browser renders the scene as layered images and buttons. All assets ship with the game, so deployment requires only a static file server.
+The game runs in the browser using HTML, CSS, and vanilla JavaScript. All game assets ship with the static site. Only saving and reading shared scores require a backend.
+
+[The results screen](docs/results.js) calls a [Cloudflare Worker](leaderboard/worker.mjs) over HTTPS. The Worker checks the nickname and score components with the same [scoring rules](docs/scoring.js) as the browser. A [D1 database](leaderboard/schema.sql) keeps each nickname's best score and the time it was reached. Ties go to the earlier submission. The service rate-limits submissions. Players report their own results, so this is a friendly competition without verified accounts or authoritative replays.
 
 ### Game loop and order matching
 
@@ -27,7 +35,7 @@ The game runs entirely in the browser using HTML, CSS, and vanilla JavaScript. T
 
 The jar progresses through `fill` → `mix` → `ready`. The game compares sorted copies of the selected vegetables and the requested ingredients, so the order of taps doesn't matter. Pickling takes 1.05 seconds. The guest's clock keeps ticking during that time, so a last-second order is only safe once it's served.
 
-The two seats update independently. A guest can take a bite, chew, smile, and leave while another guest is still waiting. After the final order or the loss of the last heart, the game waits for the last reaction to finish before changing screens.
+The two seats update independently. A guest can take a bite, chew, smile, and leave while another guest is still waiting. After the loss of the last heart, the game waits for the last reaction to finish before changing screens.
 
 ### Rendering, input, and sound
 
@@ -49,6 +57,18 @@ python3 -m http.server 8143 --directory docs --bind 127.0.0.1
 
 Open [the local game](http://127.0.0.1:8143/). If you have npm installed, `npm start` runs the same command.
 
+### Optional local leaderboard
+
+With the game running, start a local copy of the Worker in a second terminal. The local game uses port 8789 and leaves the public board untouched.
+
+```sh
+cd leaderboard
+npx wrangler@4 d1 execute pickle-queen-rankings --local --file=schema.sql --yes
+npx wrangler@4 dev --local --port 8789
+```
+
+Run `node tests/leaderboard.cjs` from the repository root to check two independent browser sessions against the local database.
+
 ## Test with Playwright
 
 Keep the server running and open a second terminal. The tests use Node.js 20 or newer, npm, and an installed copy of Google Chrome by default.
@@ -66,13 +86,15 @@ WEBKIT=1 npm test
 ```
 
 - [Reaction tests](tests/reactions.cjs) check changes in patience, timeouts, pausing mid-pickle, last-second service, and happy departures.
-- [Gameplay tests](tests/game.cjs) play through wins and losses across four viewport sizes. They also check undo, incorrect deliveries, retries, and Hebrew interface text.
+- [Gameplay tests](tests/game.cjs) serve ten orders and then run out of hearts across four viewport sizes. They also check undo, incorrect deliveries, retries, and Hebrew interface text.
 
 Set `GAME_URL` to run the tests against a deployed site instead of the local server.
 
 ## Deployment
 
 GitHub Pages publishes [`docs/`](docs/) from the `main` branch. To host the game elsewhere, publish the contents of that directory and update the `og:image` URL in [`index.html`](docs/index.html) for link previews.
+
+Deploy the leaderboard separately with `npx wrangler@4 deploy` from the `leaderboard` directory. For a new installation, create a D1 database, set its binding in [wrangler.jsonc](leaderboard/wrangler.jsonc), apply `schema.sql` remotely, and set the game origin in `worker.mjs` and Worker URL in `docs/results.js`.
 
 ## Author
 
@@ -90,7 +112,7 @@ The bundled Rubik typeface is distributed under the [SIL Open Font License](docs
 
 [**למשחק בדפדפן**](https://arielliv.github.io/pickle-queen/) · [English](#english)
 
-״מלכת החמוצים״ הוא משחק ארקייד בעברית בהשראת הקלאסיקה הישראלית *מלך הפלאפל*. את מנהלת בר חמוצים מול הים עם צנצנת אחת ושני מקומות ישיבה. תספיקי להגיש שמונה הזמנות לפני ששלושה סועדים יעזבו רעבים?
+״מלכת החמוצים״ הוא משחק ארקייד בעברית בהשראת הקלאסיקה הישראלית *מלך הפלאפל*. את מנהלת בר חמוצים מול הים עם צנצנת אחת ושני מקומות ישיבה. כמה הזמנות תספיקי להגיש לפני ששלושה סועדים יעזבו רעבים?
 
 ## איך משחקים?
 
@@ -99,11 +121,19 @@ The bundled Rubik typeface is distributed under the [SIL Open Font License](docs
 3. לחצי על הצנצנת או על **לכבוש!** וחכי שהמכסה ייסגר.
 4. כשמופיע הכיתוב **מוכן!**, לחצי על הסועד שהזמין את הירקות. בזמן שהוא אוכל, את כבר יכולה להתחיל להכין את ההזמנה הבאה.
 
-לכל סועד יש שעון משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. כשנשארים 30% מהזמן או פחות, הוא הופך לאדום. כל סועד שעוזב רעב עולה לך בלב אחד. בכל ניסיון חוזר תקבלי עוד חמש שניות לכל הזמנה, עד לתוספת של 20 שניות.
+לכל סועד יש שעון משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. כשנשארים 30% מהזמן או פחות, הוא הופך לאדום. כל סועד שעוזב רעב עולה לך בלב אחד. אין הגבלה על מספר ההזמנות. ככל שמגישים יותר, זמן ההמתנה מתקצר בהדרגה עד לחמש שניות לכל הפחות. בכל סיבוב מתחילים עם שלושה לבבות ועם אותם כללי תזמון.
+
+## ניקוד וטבלת השיאים
+
+כל הזמנה שווה 1,000 נקודות. בונוס המהירות מתחיל ב־100 נקודות ויורד בנקודה אחת בכל חמישית שנייה של המתנה, עד לאפס. מספר ההזמנות והניקוד מוצגים לאורך כל המשחק.
+
+אחרי אובדן הלב האחרון אפשר להזין כינוי וללחוץ על **שמירת השיא**, או לבחור **משחק נוסף**. כפתור הגביע מציג את עשרת השיאים המובילים. הכינויים גלויים לכולם. אם שני שחקנים בוחרים באותו כינוי, נשמר רק השיא הגבוה מביניהם. אין הבדל בין אותיות גדולות לקטנות. הדפדפן זוכר את הכינוי האחרון שנשמר במכשיר.
 
 ## איך המשחק עובד?
 
-המשחק כולו רץ בדפדפן וכתוב ב־HTML, ב־CSS וב־JavaScript ללא ספריות חיצוניות. הדפדפן מציג את הדמויות, הירקות והכפתורים בשכבות. כל קובצי המשחק כלולים באתר, כך שדי בשרת קבצים סטטיים כדי להפעיל אותו.
+המשחק רץ בדפדפן וכתוב ב־HTML, ב־CSS וב־JavaScript ללא ספריות חיצוניות. כל קובצי המשחק כלולים באתר הסטטי. רק השמירה והצפייה בטבלת השיאים דורשות חיבור לשרת.
+
+[מסך התוצאות](docs/results.js) פונה ל־[Cloudflare Worker](leaderboard/worker.mjs) דרך HTTPS. השרת בודק את הכינוי ואת מרכיבי הניקוד לפי [אותם כללים](docs/scoring.js) שבהם משתמש הדפדפן. [מסד הנתונים מסוג D1](leaderboard/schema.sql) שומר לכל כינוי את השיא ואת מועד השגתו. במקרה של שוויון, מי ששמר קודם מקבל עדיפות. השרת מגביל את קצב השליחה. התחרות מיועדת לחברים ומסתמכת על התוצאות שהדפדפן מדווח, ללא אימות זהות או שחזור של מהלך המשחק.
 
 ### לולאת המשחק והתאמת ההזמנות
 
@@ -111,7 +141,7 @@ The bundled Rubik typeface is distributed under the [SIL Open Font License](docs
 
 הצנצנת עוברת בין שלושה מצבים — מילוי (`fill`), כבישה (`mix`) ומוכנות להגשה (`ready`). המשחק ממיין עותקים של שתי רשימות הירקות, זו שבצנצנת וזו שבהזמנה, ומשווה ביניהן. כך אפשר לבחור את הירקות בכל סדר. הכבישה נמשכת 1.05 שניות, ובזמן הזה השעון של הסועד ממשיך לרוץ. כדי לעמוד בזמן צריך גם להספיק להגיש.
 
-כל מקום ישיבה מתעדכן בנפרד. סועד אחד יכול לנגוס, ללעוס, לחייך ולעזוב בזמן שהשני עדיין מחכה. אחרי ההזמנה האחרונה או אובדן הלב האחרון, המשחק מחכה לסיום התגובה של הסועד לפני המעבר למסך הבא.
+כל מקום ישיבה מתעדכן בנפרד. סועד אחד יכול לנגוס, ללעוס, לחייך ולעזוב בזמן שהשני עדיין מחכה. אחרי אובדן הלב האחרון, המשחק מחכה לסיום התגובה של הסועד לפני המעבר למסך הבא.
 
 ### תצוגה, קלט וצליל
 
@@ -136,6 +166,22 @@ python3 -m http.server 8143 --directory docs --bind 127.0.0.1
 </div>
 
 פתחו את [המשחק המקומי](http://127.0.0.1:8143/). אם מותקן אצלכם npm, אפשר להריץ את אותה פקודה באמצעות `npm start`.
+
+### הפעלה מקומית של טבלת השיאים
+
+בזמן שהמשחק רץ, אפשר להפעיל בחלון מסוף נוסף עותק מקומי של השירות. המשחק המקומי פונה ליציאה 8789 והבדיקות אינן משפיעות על הטבלה הציבורית.
+
+<div dir="ltr">
+
+```sh
+cd leaderboard
+npx wrangler@4 d1 execute pickle-queen-rankings --local --file=schema.sql --yes
+npx wrangler@4 dev --local --port 8789
+```
+
+</div>
+
+כדי לבדוק שמירת שיאים משני דפדפנים נפרדים, הריצו את הפקודה <code dir="ltr">node tests/leaderboard.cjs</code> מתיקיית הפרויקט הראשית.
 
 ## בדיקות באמצעות Playwright
 
@@ -162,13 +208,15 @@ WEBKIT=1 npm test
 </div>
 
 - [בדיקות התגובות](tests/reactions.cjs) בוחנות את השינויים בסבלנות הסועדים, את סיום הזמן, את ההשהיה באמצע הכבישה, את ההגשה ברגע האחרון ואת העזיבה בשמחה.
-- [בדיקות המשחק](tests/game.cjs) מדמות ניצחון והפסד בארבעה גדלי מסך. הן בודקות גם ביטול בחירה, הגשה לסועד הלא נכון, ניסיונות חוזרים ואת הטקסט בעברית בממשק.
+- [בדיקות המשחק](tests/game.cjs) מדמות הגשת עשר הזמנות ואובדן שלושה לבבות בארבעה גדלי מסך. הן בודקות גם ביטול בחירה, הגשה לסועד הלא נכון, ניסיונות חוזרים ואת הטקסט בעברית בממשק.
 
 כדי לבדוק את האתר שפורסם במקום את השרת המקומי, הגדירו את כתובת האתר במשתנה הסביבה `GAME_URL`.
 
 ## פרסום
 
 השירות GitHub Pages מפרסם את תוכן התיקייה [`docs/`](docs/) מהענף `main`. כדי לארח את המשחק בשרת אחר, העלו אליו את תוכן התיקייה ועדכנו את הכתובת בשדה `og:image` בקובץ [`index.html`](docs/index.html) כדי שתמונת התצוגה המקדימה תופיע בשיתוף הקישור.
+
+את טבלת השיאים מפרסמים בנפרד באמצעות <code dir="ltr">npx wrangler@4 deploy</code> מתיקיית <code>leaderboard</code>. בהתקנה חדשה יש ליצור מסד נתונים מסוג D1, לחבר אותו דרך [קובץ ההגדרות](leaderboard/wrangler.jsonc), להחיל עליו את <code>schema.sql</code> ולעדכן את כתובת האתר בקובץ <code>worker.mjs</code> ואת כתובת השירות בקובץ <code>docs/results.js</code>.
 
 ## יוצר המשחק
 
