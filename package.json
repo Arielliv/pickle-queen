@@ -4,7 +4,8 @@
   "description": "מלכת החמוצים — משחק הכבישה לטלפון ולמחשב",
   "scripts": {
     "test": "node tests/reactions.cjs && node tests/game.cjs",
-    "start": "python3 -m http.server 8143 --directory docs --bind 127.0.0.1"
+    "start": "python3 -m http.server 8143 --directory docs --bind 127.0.0.1",
+    "stats": "node leaderboard/stats.cjs"
   },
   "type": "commonjs",
   "devDependencies": {

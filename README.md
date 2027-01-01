@@ -25,9 +25,17 @@ When the last heart is gone, enter a nickname and tap **שמירת השיא** to
 
 ## How it works
 
-The game runs in the browser using HTML, CSS, and vanilla JavaScript. All game assets ship with the static site. Only saving and reading shared scores require a backend.
+The game runs in the browser using HTML, CSS, and vanilla JavaScript. All game assets ship with the static site. The leaderboard and aggregate usage counters use a backend. Gameplay works without either service.
 
 [The results screen](docs/results.js) calls a [Cloudflare Worker](leaderboard/worker.mjs) over HTTPS. The Worker checks the nickname and score components with the same [scoring rules](docs/scoring.js) as the browser. A [D1 database](leaderboard/schema.sql) keeps each nickname's best score and the time it was reached. Ties go to the earlier submission. The service rate-limits submissions. Players report their own results, so this is a friendly competition without verified accounts or authoritative replays.
+
+### Private usage report
+
+The [game](docs/analytics.js) sends small, optional event requests to the [Worker](leaderboard/analytics.mjs). D1 holds daily totals in Israel time. A visit is a visible page load. Every new round counts as a start, including replays. Resuming a paused game does not add a start. The play rate counts visits with at least one start. A finished round reaches the results screen. Average score, orders and active time use finished rounds only.
+
+Last-visit and last-play dates stay in browser storage. Only a frequency category is sent. Daily visitor and player counts estimate distinct browsers. The lifetime counts sum first visits and first plays. Clearing storage or using another device can count someone again. Blocked or failed requests can cause undercounts. Analytics records no nickname, IP address or persistent identifier in D1.
+
+With the owner's Cloudflare login, double-click [Stats.command](Stats.command) on macOS or run `npm run stats` from the project root. This refreshes `reports/index.html` and `reports/daily.csv` outside the published site. The report contains a 14-day chart and all daily totals. Use `npm run stats -- --local` for a separate local snapshot. Run `node tests/analytics.cjs` with the local game and Worker running to test the counters.
 
 ### Game loop and order matching
 
@@ -94,7 +102,7 @@ Set `GAME_URL` to run the tests against a deployed site instead of the local ser
 
 GitHub Pages publishes [`docs/`](docs/) from the `main` branch. To host the game elsewhere, publish the contents of that directory and update the `og:image` URL in [`index.html`](docs/index.html) for link previews.
 
-Deploy the leaderboard separately with `npx wrangler@4 deploy` from the `leaderboard` directory. For a new installation, create a D1 database, set its binding in [wrangler.jsonc](leaderboard/wrangler.jsonc), apply `schema.sql` remotely, and set the game origin in `worker.mjs` and Worker URL in `docs/results.js`.
+Deploy the leaderboard separately with `npx wrangler@4 deploy` from the `leaderboard` directory. For a new installation, create a D1 database, set its binding in [wrangler.jsonc](leaderboard/wrangler.jsonc), apply `schema.sql` remotely, and set the game origin in `worker.mjs` and Worker URL in `docs/api.js`.
 
 ## Author
 
@@ -131,9 +139,17 @@ The bundled Rubik typeface is distributed under the [SIL Open Font License](docs
 
 ## איך המשחק עובד?
 
-המשחק רץ בדפדפן וכתוב ב־HTML, ב־CSS וב־JavaScript ללא ספריות חיצוניות. כל קובצי המשחק כלולים באתר הסטטי. רק השמירה והצפייה בטבלת השיאים דורשות חיבור לשרת.
+המשחק רץ בדפדפן וכתוב ב־HTML, ב־CSS וב־JavaScript ללא ספריות חיצוניות. כל קובצי המשחק כלולים באתר הסטטי. טבלת השיאים וספירת הפעילות משתמשות בשרת. אפשר לשחק גם בלעדיו.
 
 [מסך התוצאות](docs/results.js) פונה ל־[Cloudflare Worker](leaderboard/worker.mjs) דרך HTTPS. השרת בודק את הכינוי ואת מרכיבי הניקוד לפי [אותם כללים](docs/scoring.js) שבהם משתמש הדפדפן. [מסד הנתונים מסוג D1](leaderboard/schema.sql) שומר לכל כינוי את השיא ואת מועד השגתו. במקרה של שוויון, מי ששמר קודם מקבל עדיפות. השרת מגביל את קצב השליחה. התחרות מיועדת לחברים ומסתמכת על התוצאות שהדפדפן מדווח, ללא אימות זהות או שחזור של מהלך המשחק.
+
+### דוח פעילות פרטי
+
+[המשחק](docs/analytics.js) שולח ל[שרת](leaderboard/analytics.mjs) אירועים קצרים בלי להמתין לתשובה. מסד הנתונים שומר סיכומים יומיים לפי שעון ישראל. טעינת דף גלוי נספרת ככניסה. כל התחלה של סיבוב חדש נספרת, גם במשחק חוזר. המשך מהשהיה לא מוסיף סיבוב. שיעור הכניסות שהובילו למשחק מבוסס על כניסות שבהן התחיל לפחות סיבוב אחד. ממוצעי הניקוד, ההזמנות וזמן המשחק מבוססים רק על סיבובים שהגיעו למסך התוצאות.
+
+תאריכי הכניסה והמשחק האחרונים נשמרים בדפדפן בלבד. השרת מקבל סיווג של תדירות השימוש. מספרי המבקרים והשחקנים הם אומדן לפי דפדפנים. מעבר מכשיר או מחיקת נתונים עלולים לגרום לספירה חוזרת. חסימת בקשות או תקלות ברשת עלולות לגרום לספירת חסר. נתוני הפעילות במסד הנתונים אינם כוללים כינויים, כתובות IP או מזהים קבועים.
+
+בעל החשבון המחובר ל־Cloudflare יכול ללחוץ פעמיים על [Stats.command](Stats.command) במק או להריץ <code dir="ltr">npm run stats</code> מתיקיית הפרויקט. הפעולה מעדכנת את <code>reports/index.html</code> ואת <code>reports/daily.csv</code> מחוץ לאתר הציבורי. הדוח כולל גרף של 14 הימים האחרונים ואת כל הסיכומים היומיים. לבדיקת נתונים מקומיים בלבד יש להריץ <code dir="ltr">npm run stats -- --local</code>. כשהמשחק והשרת המקומי פועלים, אפשר לבדוק את הספירה באמצעות <code dir="ltr">node tests/analytics.cjs</code>.
 
 ### לולאת המשחק והתאמת ההזמנות
 
@@ -216,7 +232,7 @@ WEBKIT=1 npm test
 
 השירות GitHub Pages מפרסם את תוכן התיקייה [`docs/`](docs/) מהענף `main`. כדי לארח את המשחק בשרת אחר, העלו אליו את תוכן התיקייה ועדכנו את הכתובת בשדה `og:image` בקובץ [`index.html`](docs/index.html) כדי שתמונת התצוגה המקדימה תופיע בשיתוף הקישור.
 
-את טבלת השיאים מפרסמים בנפרד באמצעות <code dir="ltr">npx wrangler@4 deploy</code> מתיקיית <code>leaderboard</code>. בהתקנה חדשה יש ליצור מסד נתונים מסוג D1, לחבר אותו דרך [קובץ ההגדרות](leaderboard/wrangler.jsonc), להחיל עליו את <code>schema.sql</code> ולעדכן את כתובת האתר בקובץ <code>worker.mjs</code> ואת כתובת השירות בקובץ <code>docs/results.js</code>.
+את טבלת השיאים מפרסמים בנפרד באמצעות <code dir="ltr">npx wrangler@4 deploy</code> מתיקיית <code>leaderboard</code>. בהתקנה חדשה יש ליצור מסד נתונים מסוג D1, לחבר אותו דרך [קובץ ההגדרות](leaderboard/wrangler.jsonc), להחיל עליו את <code>schema.sql</code> ולעדכן את כתובת האתר בקובץ <code>worker.mjs</code> ואת כתובת השירות בקובץ <code>docs/api.js</code>.
 
 ## יוצר המשחק
 

@@ -101,6 +101,7 @@ function begin(){
   renderJar();
   last=performance.now();
   pop();
+  $('#bar').dispatchEvent(new Event('roundstart'));
 }
 
 function updateHUD(){
@@ -364,7 +365,7 @@ function celebrate(){
 
 function finishRound(){
   screen('results');
-  $('#results').dispatchEvent(new CustomEvent('roundend',{detail:{served,lives,bonus}}));
+  $('#results').dispatchEvent(new CustomEvent('roundend',{detail:{served,lives,bonus,seconds:Math.floor(time/1000)}}));
   if(served>0)celebrate();
 }
 

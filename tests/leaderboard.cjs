@@ -20,6 +20,7 @@ async function post(data) {
     const two=await b.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
     for(const page of [one,two]) {
       page.setDefaultTimeout(4000);
+      await page.route('**/events',r=>r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*'}}));
       await page.goto(site);
     }
     await one.evaluate(()=>{begin();served=18;lives=0;bonus=500;finishRound()});

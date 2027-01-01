@@ -7,7 +7,8 @@ async function play(browser, width,height){
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
   page.setDefaultTimeout(4600);
-  // Never submit test scores to the public leaderboard.
+  // Keep automated visits and scores out of production.
+  await page.route('**/events',r=>r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*'}}));
   let posts=0;
   await page.route('**/scores',async route=>{
     if(route.request().method()==='POST')posts++;

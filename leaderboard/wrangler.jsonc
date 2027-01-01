@@ -10,6 +10,10 @@
     "database_id": "9d8b4d60-2384-4e35-9ec4-2b89d4cdbef6"
   }],
   "ratelimits": [{
+    "name": "EVENTS",
+    "namespace_id": "8237127",
+    "simple": {"limit": 90, "period": 60}
+  },{
     "name": "SUBMISSIONS",
     "namespace_id": "8237126",
     "simple": {"limit": 15, "period": 60}

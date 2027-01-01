@@ -1,4 +1,5 @@
 import {nickname, isGuest, score} from '../docs/scoring.js';
+import {countEvent} from './analytics.mjs';
 
 const top = 'SELECT nickname, points FROM endless_scores ORDER BY points DESC, achieved, player LIMIT 10';
 const site = 'https://arielliv.github.io';
@@ -17,20 +18,28 @@ export default {
       'Cache-Control': 'no-store'
     };
     const reply = (data, status=200) => Response.json(data, {headers, status});
-    if (new URL(request.url).pathname !== '/scores') return reply({},404);
+    const path = new URL(request.url).pathname;
+    if (!['/scores','/events'].includes(path)) return reply({},404);
     if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
-    if (request.method === 'GET') {
+    if (path === '/scores' && request.method === 'GET') {
       return reply({scores:(await env.DB.prepare(top).all()).results});
     }
     if (request.method !== 'POST') return reply({},405);
-    if (origin !== allowed || request.headers.get('Content-Type') !== 'application/json') return reply({},403);
+    const event = path === '/events';
+    const type = request.headers.get('Content-Type')?.split(';')[0];
+    if (origin !== allowed || type !== (event ? 'text/plain' : 'application/json')) return reply({},403);
     if (!Number(request.headers.get('Content-Length')) || Number(request.headers.get('Content-Length')) > 512)
       return reply({},413);
     if (!local) {
-      const limit = await env.SUBMISSIONS.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'});
+      const limiter = event ? env.EVENTS : env.SUBMISSIONS;
+      const limit = await limiter.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'});
       if (!limit.success) return reply({},429);
     }
     const data = await request.json().catch(()=>null);
+    if (event) {
+      if (!await countEvent(env.DB,data)) return reply({},400);
+      return new Response(null,{status:204,headers});
+    }
     const name = nickname(data?.name);
     const points = score(data || {});
     if (!name || points === null || await isGuest(name)) return reply({},400);

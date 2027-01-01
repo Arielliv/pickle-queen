@@ -6,6 +6,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:8143/';
   try{
     const page=await browser.newPage({viewport:{width:393,height:653},isMobile:true,hasTouch:true});
     const errors=[];
+    await page.route('**/events',r=>r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*'}}));
     page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(base);
     await page.tap('#start');

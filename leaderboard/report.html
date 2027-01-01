@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מלכת החמוצים · דוח פעילות</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6e9;color:#163934;font:16px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:28px 4vw}header,.row,.key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px}h2{font-size:20px}
+p,span,small{color:#506862}p,span{font-size:14px}a{color:white;background:#14594b;padding:10px 18px;border-radius:32px;text-decoration:none;font-weight:bold}
+section,article{background:white;border:1px solid #d9e0d1;border-radius:18px;padding:20px}
+section,.cards{margin:18px 0}.cards,.summary,.chart{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+article:first-child{background:#14483e;color:white}article:first-child span{color:#dcf3ce}
+b{display:block;font-size:36px;line-height:1.25;direction:ltr;text-align:right;margin:6px 0}
+.summary{grid-template-columns:repeat(5,1fr);font-size:14px}.summary b{font-size:26px;margin-bottom:0}
+.chart{direction:ltr;grid-template-columns:repeat(14,1fr);gap:5px;margin:24px 0 0;text-align:center}
+.bars{display:flex;align-items:end;justify-content:center;height:130px;gap:3px;background:repeating-linear-gradient(to top,#edf1ec 0 1px,transparent 1px 25%)}
+i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#ffae3a}
+.bars i{width:33%;max-width:20px;min-height:0;border-radius:4px 4px 0 0}i+i,.key span+span i{background:#148575}
+.scroll{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+td,th{padding:12px 8px;border-bottom:1px solid #ebede8}thead{position:sticky;top:0;background:#fff;color:#53645b;font-size:14px}
+@media(max-width:780px){.cards,.summary{grid-template-columns:1fr 1fr}article,section{padding:14px}.chart{gap:2px}.chart>div:nth-child(odd) small{visibility:hidden}.chart small{font-size:10px}.chart>div{min-width:0}b{font-size:30px}.summary div:last-child{grid-column:span 2}}
+</style>
+<main>
+<header><div><h1>מלכת החמוצים · דוח פעילות</h1><p>מאז תחילת המדידה · עודכן ב־<bdi>{{stamp}}</bdi> לפי שעון ישראל</p></div><a href="daily.csv" download>הורדת CSV</a></header>
+<div class="cards">{{cards}}</div>
+<section><div class="row"><h2>14 הימים האחרונים</h2><div class="key"><span><i></i> מבקרים ביום</span><span><i></i> שחקנים ביום</span></div></div><div class="chart">{{chart}}</div></section>
+<section class="summary">{{summary}}</section>
+<section><h2>פעילות יומית</h2><div class="scroll"><table><thead><tr><th>תאריך</th><th>כניסות</th><th>מבקרים</th><th>שחקנים</th><th>סיבובים</th><th>הסתיימו</th><th>הזמנות</th><th>צפיות בטבלה</th><th>שמירות</th></tr></thead><tbody>{{daily}}</tbody></table></div></section>
+<p>כל טעינת דף גלוי נספרת ככניסה. כל התחלה נספרת כסיבוב. ספירת המבקרים והשחקנים היא אומדן לפי דפדפן. הממוצעים מבוססים על סיבובים שהסתיימו. לעדכון הדוח יש להפעיל שוב את <bdi>Stats.command</bdi>.</p>
+</main>
+</html>

@@ -1,8 +1,6 @@
 import {nickname, isGuest, score} from './scoring.js';
+import {api} from './api.js';
 
-const endpoint = ['localhost','127.0.0.1'].includes(location.hostname)
-  ? 'http://127.0.0.1:8789/scores'
-  : 'https://pickle-queen-rankings.ariel7342.workers.dev/scores';
 const form = $('#scoreForm');
 const input = $('#nickname');
 const save = $('#saveScore');
@@ -15,8 +13,8 @@ const hint = 'הכינוי והניקוד יוצגו לכולם. השמירה ל
 let round, requestId = 0;
 
 $('#results').addEventListener('roundend', ({detail}) => {
-  round = detail;
-  const {served, bonus} = round;
+  const {served, lives, bonus} = detail;
+  round = {served, lives, bonus};
   $('#outcome').textContent = served ? 'כל הכבוד!' : 'נגמרו הלבבות';
   const total = format(score(round));
   $('#score').textContent = total;
@@ -36,7 +34,7 @@ async function loadScores(data) {
   const controller = new AbortController();
   const timeout = setTimeout(()=>controller.abort(), 8000);
   try {
-    const result = await fetch(endpoint, {
+    const result = await fetch(api+'/scores', {
       signal:controller.signal,
       ...(data && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
     });
@@ -106,6 +104,7 @@ form.onsubmit = async event => {
     }
     if (!onResult()) return;
     const data = await loadScores({...current, name});
+    form.dispatchEvent(new Event('scoresaved'));
     if (!onResult()) return;
     try { localStorage.setItem('pickle-nickname', name) } catch {}
     save.textContent = 'נשמר ✓';
