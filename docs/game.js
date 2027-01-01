@@ -13,6 +13,14 @@ let muted = false, context, finishAt, bonus;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mixMs = 1050;
 const biteMs = 420;
+const milestones = new Map([
+  [4,'עולים לשלושה ירקות!'],
+  [8,'גם הזמנות של ארבעה ירקות!'],
+  [12,'ארבעה ירקות לכל סועד!'],
+  [16,'הבר מתמלא מהר יותר!'],
+  [24,'שעת העומס!'],
+  [32,'הגעת לקצב שיא!']
+]);
 const bubbles = $('.fizz');
 for(let i=0;i<14;i++){
   const dot=document.createElement('i');
@@ -111,11 +119,23 @@ function updateHUD(){
   $('#hearts').setAttribute('aria-label',['לא נשארו לבבות','נשאר לב אחד','נשארו שני לבבות','נשארו שלושה לבבות'][lives]);
 }
 
+// Decide size and patience once, when a new guest takes a seat.
+function ticketFor(count,face,otherSize){
+  if(count===0)return {size:1,duration:26000};
+  const patience=[1,0,2,-1,0,1][face];
+  if(count<4)return {size:2,duration:((count<3?15:13)+patience)*1000};
+
+  // Introduce the larger jar one seat at a time, then speed up both seats.
+  const size=count>=12 || (count>=8 && otherSize!==4) ? 4 : 3;
+  const base=count<8 ? 12000-(count-4)*750 : 9000-(count-8)*250;
+  return {size,duration:Math.max(4000,base+patience*500)};
+}
+
 function spawn(index){
   const other=slots[1-index];
   const previous=slots[index]?.face;
   const face=pick([0,1,2,3,4,5].filter(i=>i!==other?.face && i!==previous));
-  const size=served===0?1:served<4?2:3;
+  const {size,duration}=ticketFor(served,face,other?.order?.length);
   const pool=[0,1,2,3,4,5];
   const order=[];
   while(order.length<size){
@@ -124,18 +144,12 @@ function spawn(index){
     pool.splice(pool.indexOf(veg),1);
   }
   if(other?.order && same(order,other.order)) order[0]=pool[0];
-  // Each ticket owns a clock. Guests have slightly different patience.
-  // After eight orders, shorten new tickets gradually. Never change a seated guest's timer.
-  const rush=Math.max(0,Math.floor((served-8)/4));
-  const base=served<3?15:served<6?13:11-rush;
-  const seconds=served===0?26:Math.max(5,base+[1,0,2,-1,0,1][face]);
-  const duration=seconds*1000;
   const el=patrons[index];
   el.className='guest';
   el.disabled=false;
   el.hidden=false;
   const orderLabel='הגשת ההזמנה של '+order.map(i=>vegetables[i]).join(', ');
-  el.innerHTML='<span class="ticket"><span class="bubble"><span class="order">'+order.map(food).join('')+
+  el.innerHTML='<span class="ticket'+(size===4?' largeOrder':'')+'"><span class="bubble"><span class="order">'+order.map(food).join('')+
     '</span></span><span class="watch"><span class="timer"><i></i></span><b></b></span></span>'+
     '<span class="diner"><img class="patron" src="assets/cast'+face+'.webp" alt=""><span class="effects" aria-hidden="true"></span></span>';
   const s=slots[index]={order,face,duration,expires:time+duration,state:'hungry',el,orderLabel,
@@ -174,6 +188,7 @@ function patience(s){
 }
 
 function matching(){ return slots.findIndex(s=>active(s) && same(s.order,jar)) }
+function jarFull(){ return jar.length >= (slots.some(s=>active(s) && s.order.length===4)?4:3) }
 
 function showTip(){
   const suggested=slots[0]?.order?.[0];
@@ -184,10 +199,11 @@ function showTip(){
     phase==='ready'?'לחצי על הסועד כדי להגיש':
     matching()>=0?'לחצי על הצנצנת כדי לכבוש':
     !served?'לחצי על '+vegetables[suggested]:
-    jar.length===3?'הצנצנת מלאה. לחצי על ביטול':
+    jarFull()?'הצנצנת מלאה. לחצי על ביטול':
     jar.length && !slots.some(s=>active(s) && jar.every(i=>s.order.includes(i)))?'הירקות לא מתאימים. לחצי על ביטול':
     jar.length?'הוסיפי את הירק הבא':'בחרי ירקות לפי ההזמנה';
   $('#tip').textContent=hint;
+  $('#tip').classList.toggle('milestone',hint===milestones.get(served));
   all('.veg').forEach((el,i)=>el.classList.toggle('guide',active(slots[0]) && served===0 && !jar.length && suggested===i));
   $('#pickle').classList.toggle('guide',!served && phase==='fill' && matching()>=0);
   patrons.forEach((el,i)=>el.classList.toggle('correct',phase==='ready' && matching()===i));
@@ -221,7 +237,7 @@ function warn(text,el){
 function addVeg(i,el){
   if(mode!=='playing' || finishAt || phase!=='fill' || !slots.some(active)) return;
   if(jar.includes(i)) return warn('הירק הזה כבר בצנצנת',el);
-  if(jar.length===3) return warn('הצנצנת מלאה. לחצי על ביטול',el);
+  if(jarFull()) return warn('הצנצנת מלאה. לחצי על ביטול',el);
   if(!served && slots[0].order[0]!==i) return warn('נסי שוב, צריך '+vegetables[slots[0].order[0]],el);
   toss(el.querySelector('img'));
   jar.push(i);
@@ -264,6 +280,7 @@ function toss(img){
 
 function react(s,mood,portrait,words){
   expression(s,mood,portrait);
+  s.el.querySelector('.ticket').classList.remove('largeOrder');
   s.el.querySelector('.ticket').innerHTML='<span class="bubble reply">'+words+'</span>';
   s.el.setAttribute('aria-label',words);
 }
@@ -278,8 +295,10 @@ function settle(index,success){
     bonus+=Math.max(0,100-Math.floor(waited/200));
     s.state='meal';
     s.bite=time+biteMs;
-    s.full=s.bite+760+s.order.length*110;
-    s.exit=s.full+820;
+    // Keep the bite, smile and walk-out visible as tables turn over faster.
+    const rush=Math.min(16,Math.max(0,served-8));
+    s.full=s.bite+760+Math.min(3,s.order.length)*110-rush*40;
+    s.exit=s.full+820-rush*15;
     react(s,'bite','cast','איזה ריח!');
     const snack=document.createElement('span');
     snack.className='snack';
@@ -288,6 +307,11 @@ function settle(index,success){
     jar=[];
     phase='fill';
     until=0;
+    if(milestones.has(served)){
+      notice=milestones.get(served);
+      until=time+1500;
+      pop(1150,1580,.25,.2);
+    }
     pop(570,820);
     pop(880,1420,.11,.18);
     if(served===1)slots[1]={state:'next',arrival:time+650};
@@ -296,7 +320,12 @@ function settle(index,success){
     s.state='upset';
     s.exit=time+1050;
     react(s,'furious','angry',pick(['נו באמת!','אין לי זמן!','כמה זמן?!','זהו, הלכתי!']));
-    if(!slots.some(a=>active(a) && jar.every(i=>a.order.includes(i)))){
+    // A sealed three-item jar cannot go to a four-item guest, even if all
+    // three vegetables also appear in that order. Keep useful loose picks.
+    const usable=phase==='fill'
+      ? slots.some(a=>active(a) && jar.every(i=>a.order.includes(i)))
+      : matching()>=0;
+    if(!usable){
       phase='fill';
       jar=[];
     }

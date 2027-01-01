@@ -46,7 +46,7 @@ async function play(browser, width,height){
     if(i===1)await page.waitForTimeout(2950);
     await page.locator('.guest').nth(n).locator('.order').waitFor();
     const ingredients=await order(n);
-    assert(ingredients.length>=1 && ingredients.length<=3);
+    assert(ingredients.length>=1 && ingredients.length<=4);
     if(i===0){
       await tap('.veg:not(:has([alt="'+ingredients[0]+'"])) >> nth=0');
       assert.equal(await page.locator('#pickle .contents img').count(),0);

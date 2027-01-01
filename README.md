@@ -15,7 +15,9 @@ Pickle Queen is a Hebrew arcade game inspired by the Israeli classic *Falafel Ki
 3. Tap the jar or **לכבוש!** (Pickle!) and wait for the lid to close.
 4. When the jar says **מוכן!** (Ready!), tap the guest who ordered it. You can start the next order while they eat.
 
-Each guest has a countdown. Orange means they're getting impatient. Red means 30% or less of their time remains. A guest who leaves hungry costs you one heart. There is no order limit. Guests gradually become less patient as you go, down to a minimum of five seconds. Each round starts with three hearts and the same timing rules.
+Each guest has a countdown. Orange means they're getting impatient. Red means 30% or less of their time remains. A guest who leaves hungry costs you one heart. There is no order limit. Each round starts with three hearts.
+
+After four deliveries, new guests order three vegetables. After eight, one seat at a time starts asking for four. After twelve, every new guest wants four. Seats turn over faster and the wait gets shorter until everyone arriving after the 32nd delivery gives you just four seconds. Guests already at the bar keep their original countdowns.
 
 ## Scoring and high scores
 
@@ -94,6 +96,7 @@ WEBKIT=1 npm test
 ```
 
 - [Reaction tests](tests/reactions.cjs) check changes in patience, timeouts, pausing mid-pickle, last-second service, and happy departures.
+- [Difficulty tests](tests/difficulty.cjs) simulate 44 deliveries, check that each countdown stays fair, and cover mixed order sizes, expired jars and restarting.
 - [Gameplay tests](tests/game.cjs) serve ten orders and then run out of hearts across four viewport sizes. They also check undo, incorrect deliveries, retries, and Hebrew interface text.
 
 Set `GAME_URL` to run the tests against a deployed site instead of the local server.
@@ -129,7 +132,9 @@ The bundled Rubik typeface is distributed under the [SIL Open Font License](docs
 3. לחצי על הצנצנת או על **לכבוש!** וחכי שהמכסה ייסגר.
 4. כשמופיע הכיתוב **מוכן!**, לחצי על הסועד שהזמין את הירקות. בזמן שהוא אוכל, את כבר יכולה להתחיל להכין את ההזמנה הבאה.
 
-לכל סועד יש שעון משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. כשנשארים 30% מהזמן או פחות, הוא הופך לאדום. כל סועד שעוזב רעב עולה לך בלב אחד. אין הגבלה על מספר ההזמנות. ככל שמגישים יותר, זמן ההמתנה מתקצר בהדרגה עד לחמש שניות לכל הפחות. בכל סיבוב מתחילים עם שלושה לבבות ועם אותם כללי תזמון.
+לכל סועד יש שעון משלו. כשהסבלנות מתחילה להיגמר, המד הופך לכתום. כשנשארים 30% מהזמן או פחות, הוא הופך לאדום. כל סועד שעוזב רעב עולה לך בלב אחד. אין הגבלה על מספר ההזמנות. בכל סיבוב מתחילים עם שלושה לבבות.
+
+אחרי ארבע הגשות הסועדים החדשים מזמינים שלושה ירקות. אחרי שמונה הגשות מתחילות להופיע הזמנות של ארבעה ירקות במושב אחד בכל פעם. אחרי 12 הגשות כל סועד חדש מזמין ארבעה ירקות. המושבים מתפנים מהר יותר וזמן ההמתנה מתקצר בהדרגה. אחרי 32 הגשות כל סועד חדש מחכה ארבע שניות בלבד. זמן ההמתנה של מי שכבר יושב בבר לא משתנה.
 
 ## ניקוד וטבלת השיאים
 
@@ -224,6 +229,7 @@ WEBKIT=1 npm test
 </div>
 
 - [בדיקות התגובות](tests/reactions.cjs) בוחנות את השינויים בסבלנות הסועדים, את סיום הזמן, את ההשהיה באמצע הכבישה, את ההגשה ברגע האחרון ואת העזיבה בשמחה.
+- [בדיקות רמת הקושי](tests/difficulty.cjs) מדמות 44 הגשות ובודקות את זמני ההמתנה, ההזמנות בגדלים שונים, הצנצנות שזמן הגשתן עבר והתחלת סיבוב חדש.
 - [בדיקות המשחק](tests/game.cjs) מדמות הגשת עשר הזמנות ואובדן שלושה לבבות בארבעה גדלי מסך. הן בודקות גם ביטול בחירה, הגשה לסועד הלא נכון, ניסיונות חוזרים ואת הטקסט בעברית בממשק.
 
 כדי לבדוק את האתר שפורסם במקום את השרת המקומי, הגדירו את כתובת האתר במשתנה הסביבה `GAME_URL`.
