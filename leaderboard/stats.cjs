@@ -1,16 +1,38 @@
 // Owner-only snapshot. The authenticated CLI reads D1 directly. Nothing goes in docs/.
 const {execFileSync}=require('node:child_process');
-const {mkdirSync,writeFileSync,readFileSync}=require('node:fs');
+const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const local=process.argv.includes('--local');
-const dir=join(__dirname,'..','reports',local?'local':'');
-const sql='SELECT * FROM daily_stats ORDER BY day DESC';
-const json=execFileSync('npx',['--yes','wrangler@4','d1','execute','pickle-queen-rankings',
-  local?'--local':'--remote','--command',sql,'--json'],{
-  cwd:__dirname,encoding:'utf8',maxBuffer:16*1024*1024,
-  env:{...process.env,WRANGLER_HIDE_BANNER:'true'},stdio:['ignore','pipe','inherit']
-});
-const rows=JSON.parse(json)[0].results;
+const {root,ownerDir,snapshot}=require('./private.cjs');
+const {readKey,decode}=require('./read-events.cjs');
+ownerDir(root);
+const key=readKey();
+const dir=ownerDir(join(root,local?'local':'reports'));
+const fields=['day','visits','visitors','new_visitors','playing_visits','players','new_players',
+  'rounds','finished','orders','points','seconds','board_views','saves'];
+const totals=new Map();
+let after=0;
+while (true) {
+  const sql='SELECT id,payload FROM sealed_events WHERE id>'+after+' ORDER BY id LIMIT 2000';
+  const json=execFileSync('npx',['--yes','wrangler@4.177.0','d1','execute','pickle-queen-rankings',
+    local?'--local':'--remote','--command',sql,'--json'],{
+    cwd:__dirname,encoding:'utf8',maxBuffer:4*1024*1024,
+    env:{...process.env,WRANGLER_HIDE_BANNER:'true'},stdio:['ignore','pipe','inherit']
+  });
+  const events=JSON.parse(json)[0].results;
+  for (const {id,payload} of events) {
+    if (!Number.isSafeInteger(id) || id<=after) throw Error('Invalid event index');
+    after=id;
+    const event=decode(key,payload);
+    if (!event) continue;
+    const {day,delta}=event;
+    if (!totals.has(day)) totals.set(day,Object.fromEntries(fields.map(f=>[f,f==='day'?day:0])));
+    const row=totals.get(day);
+    for (const [field,value] of Object.entries(delta)) row[field]+=value;
+  }
+  if (events.length<2000) break;
+}
+const rows=[...totals.values()].sort((a,b)=>b.day.localeCompare(a.day));
 const timeZone='Asia/Jerusalem';
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone}).format(new Date());
 const updated=new Date().toLocaleString('he-IL',{timeZone,dateStyle:'short',timeStyle:'short'});
@@ -19,8 +41,6 @@ const sum=k=>rows.reduce((n,row)=>n+row[k],0);
 const rate=(a,b)=>sum(b)?Math.round(100*sum(a)/sum(b))+'%':'—';
 const avg=k=>sum('finished')?num(Math.round(sum(k)/sum('finished'))):'—';
 const dayLabel=d=>d.split('-').reverse().join('.');
-const fields=['day','visits','visitors','new_visitors','playing_visits','players','new_players',
-  'rounds','finished','orders','points','seconds','board_views','saves'];
 const cards=[
   ['כניסות',num(sum('visits')),'דפדפנים שונים',num(sum('new_visitors'))],
   ['שחקנים',num(sum('new_players')),'כניסות שהובילו למשחק',rate('playing_visits','visits')],
@@ -45,10 +65,7 @@ const blocks={
     '<tr><td colspan="9">עדיין אין נתונים. הכניסות הראשונות יופיעו בעדכון הבא.</td></tr>'
 };
 const html=readFileSync(join(__dirname,'report.html'),'utf8').replace(/{{(\w+)}}/g,(_,key)=>blocks[key]);
-mkdirSync(dir,{recursive:true});
-writeFileSync(join(dir,'index.html'),html);
-writeFileSync(join(dir,'daily.csv'),[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\n')+'\n');
+snapshot(dir,'index.html',html);
+snapshot(dir,'daily.csv',[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\n')+'\n');
 console.log('Pickle Queen · '+updated+' · Israel time'+(local?' (local test data)':''));
-console.table({visits:sum('visits'),browsers:sum('new_visitors'),players:sum('new_players'),
-  rounds:sum('rounds'),finished:sum('finished'),playRate:rate('playing_visits','visits')});
 console.log(join(dir,'index.html'));

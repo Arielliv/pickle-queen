@@ -1,7 +1,10 @@
 // Send counts only. The last-seen dates stay on this browser.
 import {api} from './api.js';
+import publicKey from './analytics-public.js';
 
 function usage() {
+  if (!globalThis.crypto?.subtle) return;
+  const key = crypto.subtle.importKey('jwk',publicKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
   const calendar = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'});
   let visited = false, played = false;
 
@@ -18,12 +21,16 @@ function usage() {
     }
   }
 
-  function send(event, fields) {
-    // A small, simple POST needs no preflight and never blocks gameplay.
-    fetch(api+'/events',{
-      method:'POST',body:JSON.stringify({event,...fields}),
-      keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'
-    }).catch(()=>{});
+  async function send(event, fields) {
+    // Every event is independently sealed before it reaches the shared account.
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify({day:calendar.format(new Date()),event,...fields}));
+      const sealed = await crypto.subtle.encrypt({name:'RSA-OAEP'},await key,bytes);
+      await fetch(api+'/events',{
+        method:'POST',body:btoa(String.fromCharCode(...new Uint8Array(sealed))),
+        keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'
+      });
+    } catch { /* Never fall back to sending plaintext. */ }
   }
 
   function visit() {

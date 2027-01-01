@@ -6,3 +6,6 @@ art/
 .wrangler/
 
 reports/
+
+# Never publish a local analytics decryption key
+*.pem

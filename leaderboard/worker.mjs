@@ -1,5 +1,4 @@
 import {nickname, isGuest, score} from '../docs/scoring.js';
-import {countEvent} from './analytics.mjs';
 
 const top = 'SELECT nickname, points FROM endless_scores ORDER BY points DESC, achieved, player LIMIT 10';
 const site = 'https://arielliv.github.io';
@@ -35,11 +34,14 @@ export default {
       const limit = await limiter.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'});
       if (!limit.success) return reply({},429);
     }
-    const data = await request.json().catch(()=>null);
     if (event) {
-      if (!await countEvent(env.DB,data)) return reply({},400);
+      const sealed = await request.text();
+      if (!/^[A-Za-z0-9+/]{512}$/.test(sealed)) return reply({},400);
+      await env.DB.prepare('INSERT INTO sealed_events(payload) VALUES (?) ON CONFLICT(payload) DO NOTHING')
+        .bind(sealed).run();
       return new Response(null,{status:204,headers});
     }
+    const data = await request.json().catch(()=>null);
     const name = nickname(data?.name);
     const points = score(data || {});
     if (!name || points === null || await isGuest(name)) return reply({},400);
